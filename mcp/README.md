@@ -4,13 +4,18 @@
 
 **它不联网，不执行外部命令，不写文件。** 三个工具里只有 `audit_pipeline` 会读磁盘，且只读用户显式指定的目录。
 
-## 三个工具
+## 六个工具
 
 | 工具 | 作用 | 参数 |
 |---|---|---|
 | `plan_pipeline` | 生成完整 `pipeline.md` 正文 | `topic`（必填）、`level`、`venue`、`weeks` |
 | `list_stages` | 返回阶段与门禁的结构化 JSON | `level` |
-| `audit_pipeline` | 体检目录中各阶段产物是否就位 | `project_dir`（必填）、`level` |
+| `build_timeline` | 按占比把周数切成天，输出排期表 | `level`、`weeks`、`start` |
+| `lint_artifact` | 文本级门禁检查 | `project_dir`（必填） |
+| `analyze_evidence` | 证据表质量分析与 G2 判定 | `csv_path`（必填）、`min_rows` |
+| `audit_pipeline` | 体检各阶段产物是否就位 | `project_dir`（必填）、`level` |
+
+**六个工具全部只读。** 不写文件、不发请求、不执行外部命令。生成类工具（`plan_pipeline`、`build_timeline`）只返回文本，落盘由调用方决定。
 
 ## 接入
 

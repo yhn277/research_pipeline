@@ -46,7 +46,7 @@
 
 ```
 research-pipeline/
-├── SKILL.md                  技能主文件（触发条件 + 工作流程）
+├── SKILL.md                  技能主文件（触发条件 + 工作流程 + 工具箱）
 ├── references/
 │   ├── stages.md             7 个阶段的动作、产出、错误、工作量占比
 │   ├── gates.md              6 个门禁的通过判据与「不过怎么办」
@@ -54,23 +54,55 @@ research-pipeline/
 │   └── antipatterns.md       12 种自欺模式
 ├── examples/
 │   └── example-perovskite-stability.md   一份完整的 standard 级输出
-├── scripts/                  （v2 才有）本机脚本，仅标准库
-│   ├── pipeline_core.py
-│   ├── scaffold.py           生成项目骨架
-│   └── audit.py              门禁体检
-└── mcp/                      （v2 才有）MCP 服务
-    ├── server.py             stdio JSON-RPC
+├── scripts/                  工具层（8 个脚本，仅标准库）
+│   ├── cli.py                统一入口：plan / scaffold / timeline / audit / lint / evidence / dashboard
+│   ├── pipeline_core.py      阶段、门禁、规模的数据与计划生成
+│   ├── scaffold.py           生成项目骨架与各阶段空模板
+│   ├── timeline.py           按工作量占比把周数切成天
+│   ├── audit.py              产物就位体检
+│   ├── lint.py               文本级门禁检查（缺小节 / 禁用词 / 编号断裂 / 占位符）
+│   ├── evidence.py           证据表质量分析（正反比 / 一手二手 / 重复来源）
+│   └── export_html.py        导出单页看板，无外链无脚本
+├── tests/
+│   └── test_smoke.py         19 个冒烟测试
+└── mcp/                      （仅 v2 带）MCP 服务
+    ├── server.py             stdio JSON-RPC，6 个工具，只读
     ├── mcp.json.example
     └── README.md
 ```
 
-`scripts/` 和 `mcp/` 都是**可选增强**。没有它们，skill 靠纯文本照样能跑——agent 自己会按模板把文件列出来。这两层只是把同样的逻辑变成可自动化的工具。
+工具层是可选的。没有 Python 环境时，skill 靠纯文本照样能跑——agent 自己按模板把文件列出来。有工具时，校验从"看一眼"变成"跑一遍"。
+
+## 工具层
+
+```bash
+python scripts/cli.py                                     # 看所有命令
+python scripts/cli.py scaffold --topic "研究主题" --level standard --out ./proj
+python scripts/cli.py timeline --level standard --weeks 12 --start 2026-12-01
+python scripts/cli.py audit   --path ./proj
+python scripts/cli.py lint    --path ./proj
+python scripts/cli.py evidence --csv ./proj/02-evidence.csv --min 15
+python scripts/cli.py dashboard --topic "研究主题" --out board.html
+```
+
+`lint` 查的是可判定的东西：缺哪段必填、有没有「显然/众所周知」、图表编号断没断、结论有没有标 `E-01` 这样的证据行号、有没有残留 `TODO`。
+
+`evidence` 会把"证据表有 17 条"这种自我感觉，换成"反面证据 3 条达标、但两个 id 同源，G2 未通过"。
+
+全部工具都是**只读或只写你指定的目录**，不发网络请求，不调外部命令。
 
 ---
 
 ## 安装
 
 **WorkBuddy / 兼容 Agent Skills 的平台**：把 `research-pipeline/` 整个目录放进 skills 目录（通常是 `~/.workbuddy/skills/`），或直接上传 zip 包。
+
+**跑工具层**：需要 Python 3.8+，无第三方依赖。
+
+```bash
+python scripts/cli.py          # 确认可用
+python -m unittest discover -s tests   # 19 个测试应全部通过
+```
 
 **接入 MCP**：复制 `mcp/mcp.json.example` 到平台的 MCP 配置里，把路径换成你本机 `mcp/server.py` 的绝对路径。
 
@@ -100,7 +132,7 @@ research-pipeline/
 
 ## 版本
 
-- `v0.1.0` — 七阶段骨架、六道门禁、三种规模、12 条反模式、脚手架与体检脚本、stdio MCP 服务
+- `v0.1.0` — 七阶段骨架、六道门禁、三种规模、12 条反模式；8 个标准库脚本（计划生成 / 骨架 / 排期 / 就位体检 / 文本体检 / 证据分析 / 看板导出 / 统一入口）；19 个冒烟测试；stdio MCP 服务（6 个只读工具）
 
 ## 许可
 
@@ -114,6 +146,16 @@ MIT。见 `LICENSE`。
 
 Gates are written to be checkable, not aspirational — "at least 15 evidence rows, each core claim backed by 2 independent sources, first-hand/second-hand labelled" rather than "sufficient evidence".
 
-Three scales: `quick` (4 stages), `standard` (7 stages), `deep` (7 stages + milestones). Ships with a reference on 12 common self-deception patterns, a scaffolder, an audit script, and an optional stdio MCP server exposing `plan_pipeline` / `list_stages` / `audit_pipeline`.
+Three scales: `quick` (4 stages), `standard` (7 stages), `deep` (7 stages + milestones). Ships with a reference on 12 common self-deception patterns and a stdlib-only toolchain:
 
-No network access, no external dependencies beyond the Python standard library. MIT licensed.
+- `plan` — render the plan document
+- `scaffold` — create the project skeleton with artifact templates
+- `timeline` — allocate days across stages by workload share
+- `audit` — check which artifacts are in place
+- `lint` — text-level gate checks (missing sections, banned phrases, figure numbering, placeholders)
+- `evidence` — evidence-table quality analysis (support/oppose ratio, duplicate sources)
+- `dashboard` — single-page HTML board, no external assets
+
+Plus 19 smoke tests and an optional stdio MCP server exposing six read-only tools.
+
+No network access, no third-party dependencies, Python 3.8+. MIT licensed.

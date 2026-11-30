@@ -2,10 +2,11 @@
 # -*- coding: utf-8 -*-
 """构建两个发布包。
 
-v1：纯 skill，不含任何可执行代码。
-v2：v1 的全部内容 + scripts/ + mcp/。
+v1：skill + 全套 py 工具（含测试），不含 MCP 服务。
+v2：v1 的全部内容 + mcp/。
 
-两个包除「是否含可执行代码」外完全一致，用于对照审核严格度。
+两个包唯一的差别是「有没有 MCP 服务层」，用于对照审核严格度。
+纯文本降级包由 build.py --plain 生成，仅在 v1/v2 都被驳回时使用。
 
 用法：python build.py
 输出：dist/research-pipeline-v1.zip、dist/research-pipeline-v2.zip、dist/MANIFEST.txt
@@ -18,7 +19,7 @@ ROOT = os.path.dirname(os.path.abspath(__file__))
 NAME = "research-pipeline"
 DIST = os.path.join(ROOT, "dist")
 
-COMMON = [
+DOCS = [
     "SKILL.md",
     "README.md",
     "LICENSE",
@@ -30,14 +31,27 @@ COMMON = [
     "examples/example-perovskite-stability.md",
 ]
 
-EXTRA_V2 = [
+TOOLS = [
+    "scripts/cli.py",
     "scripts/pipeline_core.py",
     "scripts/scaffold.py",
     "scripts/audit.py",
+    "scripts/lint.py",
+    "scripts/evidence.py",
+    "scripts/timeline.py",
+    "scripts/export_html.py",
+    "tests/test_smoke.py",
+]
+
+MCP = [
     "mcp/server.py",
     "mcp/mcp.json.example",
     "mcp/README.md",
 ]
+
+COMMON = DOCS + TOOLS
+EXTRA_V2 = MCP
+PLAIN = DOCS
 
 EXCLUDE_DIRS = {"dist", "docs", "__pycache__", ".git"}
 
@@ -71,21 +85,25 @@ def main():
     p2, s2 = build("v2", COMMON + EXTRA_V2)
 
     t1, t2 = tree(p1), tree(p2)
-    assert t2[:len(t1)] == t1 or set(t1) <= set(t2), "v1 的文件必须全部包含在 v2 中"
+    assert set(t1) <= set(t2), "v1 的文件必须全部包含在 v2 中"
     diff = [f for f in t2 if f not in set(t1)]
     print("")
-    print("差异（v2 独有）：")
+    print("对照变量（v2 独有）：")
     for f in diff:
         print("  + %s" % f)
     print("")
-    print("包体差 %.1f KB，仅由 %d 个可执行文件造成。" % ((s2 - s1) / 1024.0, len(diff)))
+    print("包体差 %.1f KB，仅由 MCP 服务层造成。" % ((s2 - s1) / 1024.0))
+
+    if "--plain" in os.sys.argv:
+        p0, s0 = build("plain", PLAIN)
+        print("降级包 %.1f KB（无任何可执行文件，仅在 v1/v2 被拒时使用）" % (s0 / 1024.0))
 
     manifest = os.path.join(DIST, "MANIFEST.txt")
     with open(manifest, "w", encoding="utf-8", newline="\n") as f:
         f.write("%s 发布包清单\n\n" % NAME)
         for tag, p, s in (("v1", p1, s1), ("v2", p2, s2)):
-            f.write("[%s] %.1f KB\n" % (tag, s / 1024.0))
-            for item in (t1 if tag == "v1" else t2):
+            f.write("[%s] %.1f KB  共 %d 个文件\n" % (tag, s / 1024.0, len(tree(p))))
+            for item in tree(p):
                 f.write("  %s\n" % item)
             f.write("\n")
     print("清单：%s" % manifest)

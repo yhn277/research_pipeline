@@ -482,6 +482,98 @@ def _csv_rows(path):
         return 0
 
 
+def schedule(level="standard", weeks=None, start=None):
+    """按各阶段工作量占比把总周数分配成天，返回排期列表。
+
+    用最大余额法保证各阶段天数之和恰好等于总天数，且每阶段至少 1 天。
+    """
+    key = get_level(level)
+    total_weeks = int(weeks) if weeks else LEVELS[key]["weeks"]
+    if total_weeks < 1:
+        raise ValueError("周数至少为 1")
+    stages = [stage_by_code(c) for c in LEVELS[key]["stages"]]
+    total_days = total_weeks * 7
+
+    shares = [float(s["share"].rstrip("%")) for s in stages]
+    weight_sum = sum(shares) or 1.0
+    exact = [total_days * s / weight_sum for s in shares]
+
+    days = [max(1, int(x)) for x in exact]
+    diff = total_days - sum(days)
+    remainders = sorted(
+        range(len(days)), key=lambda i: (exact[i] - int(exact[i])), reverse=True
+    )
+    idx = 0
+    while diff != 0 and remainders:
+        i = remainders[idx % len(remainders)]
+        if diff > 0:
+            days[i] += 1
+            diff -= 1
+        elif days[i] > 1:
+            days[i] -= 1
+            diff += 1
+        idx += 1
+        if idx > 1000:
+            break
+
+    start_date = None
+    if start:
+        try:
+            y, m, d = [int(x) for x in str(start).replace("/", "-").split("-")]
+            import datetime
+            start_date = datetime.date(y, m, d)
+        except (ValueError, TypeError):
+            raise ValueError("start 需要 YYYY-MM-DD 格式")
+
+    out = []
+    cursor = 0
+    for s, dd in zip(stages, days):
+        item = {
+            "code": s["code"],
+            "name": s["name"],
+            "share": s["share"],
+            "days": dd,
+            "start_week": cursor // 7 + 1,
+            "end_week": (cursor + dd - 1) // 7 + 1,
+            "gate": s["gate"],
+        }
+        if start_date:
+            import datetime
+            item["start_date"] = (start_date + datetime.timedelta(days=cursor)).isoformat()
+            item["end_date"] = (start_date + datetime.timedelta(days=cursor + dd - 1)).isoformat()
+        cursor += dd
+        out.append(item)
+    return {"level": key, "weeks": total_weeks, "days": total_days,
+            "start": start_date.isoformat() if start_date else None, "items": out}
+
+
+def schedule_text(level="standard", weeks=None, start=None):
+    sc = schedule(level, weeks, start)
+    lines = []
+    w = lines.append
+    w("排期 · %s · 共 %d 周（%d 天）" % (sc["level"], sc["weeks"], sc["days"]))
+    if sc["start"]:
+        w("起始日：%s" % sc["start"])
+    w("")
+    if sc["start"]:
+        w("| 阶段 | 占比 | 天数 | 起止周 | 日期区间 | 门禁 |")
+        w("|---|---|---|---|---|---|")
+        for it in sc["items"]:
+            w("| %s %s | %s | %d | W%d–W%d | %s → %s | %s |" % (
+                it["code"], it["name"], it["share"], it["days"],
+                it["start_week"], it["end_week"], it["start_date"], it["end_date"], it["gate"]))
+    else:
+        w("| 阶段 | 占比 | 天数 | 起止周 | 门禁 |")
+        w("|---|---|---|---|---|")
+        for it in sc["items"]:
+            w("| %s %s | %s | %d | W%d–W%d | %s |" % (
+                it["code"], it["name"], it["share"], it["days"],
+                it["start_week"], it["end_week"], it["gate"]))
+    w("")
+    w("> 天数按工作量占比分配，已用最大余额法对齐总天数。S2 证据地图占比最高，压不得。")
+    return "\n".join(lines)
+
+
 def stages_json(level="standard"):
     key = get_level(level)
     out = []

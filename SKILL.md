@@ -70,8 +70,33 @@ description: 研究流水线编排器。当用户有一个研究主题、论文�
 ### 第 5 步：落地
 
 1. 把计划写成 `pipeline.md`，放在项目根目录。
-2. 若环境里有脚本能力，调用 `scripts/scaffold.py` 一次生成目录骨架与空模板；没有就手动列出文件清单，由用户新建。
+2. 有脚本环境时，用下面的工具生成骨架、体检、排期；没有就手动列出文件清单，由用户新建。
 3. 把门禁做成可勾选的清单，放在 `pipeline.md` 末尾。
+
+## 工具箱
+
+包内带一套 Python 工具，仅用标准库，不联网。统一入口是 `scripts/cli.py`：
+
+| 命令 | 什么时候用 | 产出 |
+|---|---|---|
+| `plan --topic X --level standard` | 用户只有一个题目，要一份计划 | `pipeline.md` 正文 |
+| `scaffold --topic X --level standard --out DIR` | 计划定了，要建项目目录 | 骨架 + 各阶段空模板 |
+| `timeline --level standard --weeks 12 --start 2026-12-01` | 截止时间已定，要排期 | 按占比分配天数的排期表 |
+| `audit --path DIR` | 想知道哪些产物还没交 | 就位/缺失表 |
+| `lint --path DIR` | 想知道现有产物过不过门禁 | 缺小节、禁用词、编号断裂 |
+| `evidence --csv DIR/02-evidence.csv` | 证据表填了一半，想查 G2 | 条数、正反比、重复来源 |
+| `dashboard --topic X --out board.html` | 要给老师或合作者看进度 | 单页 HTML 看板，无外链 |
+
+用法示例：
+
+```bash
+python scripts/cli.py scaffold --topic "研究主题" --level standard --out ./my-project
+python scripts/cli.py lint --path ./my-project
+python scripts/cli.py evidence --csv ./my-project/02-evidence.csv --min 15
+```
+
+**调用纪律**：先用 `scaffold` 建骨架，再让用户填内容，填一部分就跑一次 `lint` 和 `audit`。
+不要一次生成全部内容——那等于替用户做完了研究，也违背了三阶段推进的规则。
 
 ## 不该做的时候
 
@@ -95,3 +120,5 @@ description: 研究流水线编排器。当用户有一个研究主题、论文�
 - `references/templates.md` — pipeline.md 与各产物文件的模板
 - `references/antipatterns.md` — 12 种自欺模式，用于第 5 步校验
 - `examples/example-perovskite-stability.md` — 一份完整的 standard 级输出示例
+- `scripts/cli.py` — 工具统一入口，先看 `python scripts/cli.py` 的用法
+- `mcp/server.py` — 同能力的 MCP 服务，供其他 agent 直接调用（可选，v2 才带）

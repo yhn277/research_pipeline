@@ -16,6 +16,8 @@ import sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "scripts"))
 
 import pipeline_core as core  # noqa: E402
+import evidence as evidence_mod  # noqa: E402
+import lint as lint_mod  # noqa: E402
 
 PROTOCOL_VERSION = "2024-11-05"
 SERVER_NAME = "research-pipeline"
@@ -59,6 +61,52 @@ TOOLS = [
                     "description": "规模，默认 standard",
                 }
             },
+        },
+    },
+    {
+        "name": "build_timeline",
+        "description": (
+            "按各阶段工作量占比把总周数切成天，返回可直接贴进计划文件的排期表（Markdown）。"
+            "用于用户已经定了截止时间、需要知道每段该花多久的场合。"
+        ),
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "level": {"type": "string", "enum": ["quick", "standard", "deep"],
+                          "description": "规模，默认 standard"},
+                "weeks": {"type": "integer", "description": "总周数，不填按规模默认"},
+                "start": {"type": "string", "description": "起始日期 YYYY-MM-DD，可选"},
+            },
+        },
+    },
+    {
+        "name": "lint_artifact",
+        "description": (
+            "对项目里的 Markdown 产物做文本级门禁检查：缺哪个必填小节、有没有"
+            "「显然/众所周知」这类不可核查表述、图表编号是否连续、结论有没有标证据行号、"
+            "有没有残留占位符。只读取目录。"
+        ),
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "project_dir": {"type": "string", "description": "项目目录的绝对路径"},
+            },
+            "required": ["project_dir"],
+        },
+    },
+    {
+        "name": "analyze_evidence",
+        "description": (
+            "分析证据表 CSV：条数是否达标、支持/反对分布、一手二手比例、重复来源、"
+            "字段是否填全，并给出 G2 证据关是否通过的判定。只读文件。"
+        ),
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "csv_path": {"type": "string", "description": "证据表 CSV 的绝对路径"},
+                "min_rows": {"type": "integer", "description": "最少条数，默认 15"},
+            },
+            "required": ["csv_path"],
         },
     },
     {
@@ -106,6 +154,32 @@ def call_tool(name, args):
         except ValueError as e:
             return _text("参数错误：%s" % e, is_error=True)
         return _text(json.dumps(data, ensure_ascii=False, indent=2))
+
+    if name == "build_timeline":
+        try:
+            return _text(core.schedule_text(
+                args.get("level", "standard"), args.get("weeks"), args.get("start")))
+        except ValueError as e:
+            return _text("参数错误：%s" % e, is_error=True)
+
+    if name == "lint_artifact":
+        path = args.get("project_dir", "")
+        if not path:
+            return _text("缺少参数 project_dir", is_error=True)
+        if not os.path.isdir(path):
+            return _text("目录不存在：%s" % path, is_error=True)
+        return _text(lint_mod.lint_text(path))
+
+    if name == "analyze_evidence":
+        path = args.get("csv_path", "")
+        if not path:
+            return _text("缺少参数 csv_path", is_error=True)
+        try:
+            return _text(evidence_mod.report_text(path, int(args.get("min_rows", 15))))
+        except FileNotFoundError as e:
+            return _text(str(e), is_error=True)
+        except (TypeError, ValueError) as e:
+            return _text("参数错误：%s" % e, is_error=True)
 
     if name == "audit_pipeline":
         path = args.get("project_dir", "")

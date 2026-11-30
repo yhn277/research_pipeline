@@ -10,7 +10,7 @@
 
 - **形态**：Agent Skill。目录 + `SKILL.md`（YAML frontmatter 含 `name` / `description`）+ 资源文件，打包成 zip 上传。
 - **审核关注**：description 能否触发、包内有无危险动作（删文件、外发请求、执行命令）、内容合规。
-- **我们的对应**：`dist/research-pipeline-v1.zip`（纯文本）、`dist/research-pipeline-v2.zip`（含脚本与 MCP）。
+- **我们的对应**：`dist/research-pipeline-v1.zip`（skill + 8 个 py 工具）、`dist/research-pipeline-v2.zip`（再加 MCP 服务层）。
 - **注意**：frontmatter 的 `name` 与目录名保持一致；description 别写"最强""万能"这类词。
 
 ## 豆包

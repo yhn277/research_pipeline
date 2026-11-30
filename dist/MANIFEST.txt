@@ -1,6 +1,6 @@
 research-pipeline 发布包清单
 
-[v1] 21.7 KB
+[v1] 49.0 KB  共 18 个文件
   research-pipeline/CHANGELOG.md
   research-pipeline/LICENSE
   research-pipeline/README.md
@@ -10,8 +10,17 @@ research-pipeline 发布包清单
   research-pipeline/references/gates.md
   research-pipeline/references/stages.md
   research-pipeline/references/templates.md
+  research-pipeline/scripts/audit.py
+  research-pipeline/scripts/cli.py
+  research-pipeline/scripts/evidence.py
+  research-pipeline/scripts/export_html.py
+  research-pipeline/scripts/lint.py
+  research-pipeline/scripts/pipeline_core.py
+  research-pipeline/scripts/scaffold.py
+  research-pipeline/scripts/timeline.py
+  research-pipeline/tests/test_smoke.py
 
-[v2] 37.4 KB
+[v2] 54.3 KB  共 21 个文件
   research-pipeline/CHANGELOG.md
   research-pipeline/LICENSE
   research-pipeline/README.md
@@ -25,6 +34,12 @@ research-pipeline 发布包清单
   research-pipeline/references/stages.md
   research-pipeline/references/templates.md
   research-pipeline/scripts/audit.py
+  research-pipeline/scripts/cli.py
+  research-pipeline/scripts/evidence.py
+  research-pipeline/scripts/export_html.py
+  research-pipeline/scripts/lint.py
   research-pipeline/scripts/pipeline_core.py
   research-pipeline/scripts/scaffold.py
+  research-pipeline/scripts/timeline.py
+  research-pipeline/tests/test_smoke.py
 

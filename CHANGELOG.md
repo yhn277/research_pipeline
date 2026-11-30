@@ -11,17 +11,31 @@
 - 12 种自欺模式清单，供校验阶段逐条过
 - 一份 standard 级完整示例
 
-**工具层**
-- `scripts/pipeline_core.py` 共享数据与计划生成
-- `scripts/scaffold.py` 生成项目骨架与产物模板
-- `scripts/audit.py` 按阶段体检产物就位情况
+**工具层（8 个脚本，仅标准库）**
+- `cli.py` 统一入口：plan / stages / scaffold / audit / lint / evidence / timeline / dashboard
+- `pipeline_core.py` 阶段、门禁、规模数据与计划生成，含按占比分配天数的排期算法（最大余额法，保证天数之和等于总天数）
+- `scaffold.py` 生成项目骨架与各阶段空模板
+- `timeline.py` 排期表输出
+- `audit.py` 产物就位体检（存在性、体积、CSV 记录数）
+- `lint.py` 文本级门禁检查：必填小节缺失、禁用表述、图表编号断裂、结论缺证据行号、残留占位符
+- `evidence.py` 证据表质量分析：条数、支持/反对分布、一手二手比例、重复来源、字段完整性
+- `export_html.py` 单页 HTML 看板，无 JS、无外链，可打印
+
+**测试**
+- `tests/test_smoke.py` 19 个用例，覆盖计划生成、排期守恒、体检、lint 规则、证据分析、HTML 转义
 
 **MCP 层**
 - `mcp/server.py` stdio JSON-RPC 服务，协议 2024-11-05
-- 工具：`plan_pipeline` / `list_stages` / `audit_pipeline`
-- 仅标准库，不联网
+- 六个工具：`plan_pipeline` / `list_stages` / `build_timeline` / `lint_artifact` / `analyze_evidence` / `audit_pipeline`
+- 全部只读，不写文件、不联网、不执行外部命令
+
+**发布包**
+- `v1` = skill + 工具层（首投）
+- `v2` = v1 + MCP 服务层
+- `--plain` 可生成无任何可执行文件的降级包，仅在 v1/v2 被拒时使用
 
 **已知限制**
-- 门禁只做文件级与规模级检查（存在、体积、记录条数），不做语义判断
+- 门禁只做文件级、规模级与文本模式级检查，不做语义判断
+- `lint` 的必填小节是按关键词匹配，措辞改写后可能漏检
 - 计划中的「限定条件」「变量」等字段仍是模板占位，需使用者填写
 - 未提供英文版正文，仅 README 有英文摘要
