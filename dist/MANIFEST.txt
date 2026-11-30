@@ -1,0 +1,30 @@
+research-pipeline 发布包清单
+
+[v1] 21.7 KB
+  research-pipeline/CHANGELOG.md
+  research-pipeline/LICENSE
+  research-pipeline/README.md
+  research-pipeline/SKILL.md
+  research-pipeline/examples/example-perovskite-stability.md
+  research-pipeline/references/antipatterns.md
+  research-pipeline/references/gates.md
+  research-pipeline/references/stages.md
+  research-pipeline/references/templates.md
+
+[v2] 37.4 KB
+  research-pipeline/CHANGELOG.md
+  research-pipeline/LICENSE
+  research-pipeline/README.md
+  research-pipeline/SKILL.md
+  research-pipeline/examples/example-perovskite-stability.md
+  research-pipeline/mcp/README.md
+  research-pipeline/mcp/mcp.json.example
+  research-pipeline/mcp/server.py
+  research-pipeline/references/antipatterns.md
+  research-pipeline/references/gates.md
+  research-pipeline/references/stages.md
+  research-pipeline/references/templates.md
+  research-pipeline/scripts/audit.py
+  research-pipeline/scripts/pipeline_core.py
+  research-pipeline/scripts/scaffold.py
+

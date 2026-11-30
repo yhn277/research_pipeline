@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "research-pipeline": {
+      "command": "python",
+      "args": [
+        "REPLACE_WITH_ABSOLUTE_PATH/research-pipeline/mcp/server.py"
+      ]
+    }
+  }
+}
