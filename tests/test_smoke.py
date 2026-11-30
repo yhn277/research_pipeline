@@ -18,6 +18,37 @@ import audit  # noqa: E402
 import evidence  # noqa: E402
 import export_html  # noqa: E402
 import lint  # noqa: E402
+import validate_package as vp  # noqa: E402
+
+
+class TestFrontmatter(unittest.TestCase):
+    """SKILL.md 的 frontmatter 必须满足平台的上架要求。"""
+
+    @classmethod
+    def setUpClass(cls):
+        path = os.path.join(ROOT, "SKILL.md")
+        cls.text = open(path, encoding="utf-8").read()
+        cls.fm, cls.err = vp.parse_frontmatter(cls.text)
+
+    def test_parsable(self):
+        self.assertIsNone(self.err, self.err)
+
+    def test_all_required_fields(self):
+        missing = [f for f in vp.REQUIRED_FIELDS if not self.fm.get(f)]
+        self.assertEqual(missing, [], "缺少字段：%s" % missing)
+
+    def test_name_pattern(self):
+        self.assertRegex(self.fm["name"], vp.NAME_RE)
+
+    def test_version_is_semver(self):
+        self.assertRegex(self.fm["version"], vp.SEMVER_RE)
+
+    def test_description_has_no_hype(self):
+        hits = [w for w in vp.HYPE_WORDS if w in self.fm["description"]]
+        self.assertEqual(hits, [])
+
+    def test_description_long_enough_to_trigger(self):
+        self.assertGreaterEqual(len(self.fm["description"]), 40)
 
 
 class TestPlan(unittest.TestCase):

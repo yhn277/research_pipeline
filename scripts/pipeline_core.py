@@ -371,7 +371,7 @@ def build_plan(topic, level="standard", venue="未指定", weeks=None):
     w("")
     w("---")
     w("")
-    w("生成器：research-pipeline v0.1.0 · 门禁未通过不得推进下一阶段")
+    w("生成器：research-pipeline v1.0.0 · 门禁未通过不得推进下一阶段")
     w("")
     return "\n".join(lines)
 

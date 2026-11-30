@@ -1,6 +1,20 @@
 ---
 name: research-pipeline
-description: 研究流水线编排器。当用户有一个研究主题、论文选题、课题方向或调研任务，需要搞清楚"从哪开始、分几步、每步产出什么、做到什么程度算过关"时使用。它交付的是一份可执行的研究计划（阶段表 + 产物清单 + 质量门禁 + 风险退路），不是正文。也用于体检已有的研究计划缺了哪个环节、卡在哪一关。Use when the user has a research topic and needs a staged plan with artifacts and quality gates before writing.
+display_name: 研究流水线编排器
+display_name_en: Research Pipeline
+description: 把一个研究主题拆成七阶段可执行计划，每阶段给出产出文件、质量门禁与卡住时的退路。当用户有论文选题、课题方向、毕业设计或调研任务，需要知道从哪开始、分几步走、做到什么程度算过关时使用；也用于体检已有研究计划缺了哪个环节、卡在哪一关。
+description_zh: 从选题到成文的阶段化研究编排，每阶段带可判定的门禁与体检工具，交付可执行计划而非正文。
+description_en: Turn a research topic into a staged, gate-checked plan with a stdlib toolchain, instead of writing prose for the user.
+version: 1.0.0
+author: yaohanning
+examples_zh:
+  - 我想研究钙钛矿太阳能电池的稳定性，三个月，准备投期刊
+  - 帮我看看这个选题能不能做成一篇论文
+  - 我的证据表填了 20 条，帮我查一下过不过关
+examples_en:
+  - I have three months for a perovskite stability paper
+  - Tell me whether this topic can become a real paper
+  - Check whether my 20-row evidence table is enough
 ---
 
 # 研究流水线编排器
@@ -121,4 +135,4 @@ python scripts/cli.py evidence --csv ./my-project/02-evidence.csv --min 15
 - `references/antipatterns.md` — 12 种自欺模式，用于第 5 步校验
 - `examples/example-perovskite-stability.md` — 一份完整的 standard 级输出示例
 - `scripts/cli.py` — 工具统一入口，先看 `python scripts/cli.py` 的用法
-- `mcp/server.py` — 同能力的 MCP 服务，供其他 agent 直接调用（可选，v2 才带）
+- `scripts/validate_package.py` — 打包前自检：字段、层级、密钥、路径

@@ -95,6 +95,42 @@ python scripts/cli.py dashboard --topic "研究主题" --out board.html
 
 ---
 
+## 发布包规范
+
+上架要求 `SKILL.md` 的 frontmatter 八个字段齐全：
+
+| 字段 | 本包取值 | 说明 |
+|---|---|---|
+| `name` | `research-pipeline` | 标识，小写字母与连字符 |
+| `display_name` | 研究流水线编排器 | 中文展示名 |
+| `display_name_en` | Research Pipeline | 英文展示名 |
+| `description` | 见 SKILL.md | 用途 + 触发场景，决定何时被调起 |
+| `description_zh` | 见 SKILL.md | 中文简短介绍 |
+| `description_en` | 见 SKILL.md | 英文简短介绍 |
+| `version` | `1.0.0` | 三段式，更新必须递增 |
+| `author` | `yaohanning` | 作者或合作方 |
+
+另附 `examples_zh` / `examples_en`，对应详情页的「试试这样用」。
+
+**zip 结构**：第一层直接是 `SKILL.md`，不套顶层目录。
+
+```
+SKILL.md
+README.md
+LICENSE
+CHANGELOG.md
+references/
+scripts/
+tests/
+examples/
+```
+
+打包前跑一次自检，字段缺了、层级多套了、混进密钥或本机路径，都会在这里被拦住：
+
+```bash
+python scripts/validate_package.py --zip dist/research-pipeline-v1.zip
+```
+
 ## 安装
 
 **WorkBuddy / 兼容 Agent Skills 的平台**：把 `research-pipeline/` 整个目录放进 skills 目录（通常是 `~/.workbuddy/skills/`），或直接上传 zip 包。
@@ -134,7 +170,7 @@ python -m unittest discover -s tests   # 19 个测试应全部通过
 
 ## 版本
 
-- `v0.1.0` — 七阶段骨架、六道门禁、三种规模、12 条反模式；8 个标准库脚本（计划生成 / 骨架 / 排期 / 就位体检 / 文本体检 / 证据分析 / 看板导出 / 统一入口）；19 个冒烟测试；stdio MCP 服务（6 个只读工具）
+- `v1.0.0` — 七阶段骨架、六道门禁、三种规模、12 条反模式；9 个标准库脚本（计划生成 / 骨架 / 排期 / 就位体检 / 文本体检 / 证据分析 / 看板导出 / 发布包自检 / 统一入口）；25 个冒烟测试；stdio MCP 服务（6 个只读工具）；按平台要求补齐 frontmatter 与扁平包结构
 
 ## 许可
 

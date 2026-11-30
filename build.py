@@ -13,9 +13,14 @@ v2：v1 的全部内容 + mcp/。
 """
 
 import os
+import sys
 import zipfile
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(ROOT, "scripts"))
+
+import validate_package as vp  # noqa: E402
+
 NAME = "research-pipeline"
 DIST = os.path.join(ROOT, "dist")
 
@@ -40,6 +45,7 @@ TOOLS = [
     "scripts/evidence.py",
     "scripts/timeline.py",
     "scripts/export_html.py",
+    "scripts/validate_package.py",
     "tests/test_smoke.py",
 ]
 
@@ -66,7 +72,8 @@ def build(tag, files):
             if not os.path.isfile(src):
                 missing.append(rel)
                 continue
-            z.write(src, "%s/%s" % (NAME, rel.replace(os.sep, "/")))
+            # 平台要求 zip 第一层直接是 SKILL.md，所以不套顶层目录
+            z.write(src, rel.replace(os.sep, "/"))
     size = os.path.getsize(path)
     print("%-8s %6d 个文件  %7.1f KB  %s" % (tag, len(files) - len(missing), size / 1024.0, path))
     if missing:
@@ -107,6 +114,21 @@ def main():
                 f.write("  %s\n" % item)
             f.write("\n")
     print("清单：%s" % manifest)
+
+    print("")
+    print("=== 上传前自检 ===")
+    bad = 0
+    for tag, p in (("v1", p1), ("v2", p2)):
+        rep = vp.Report()
+        vp.check_zip(p, rep)
+        print("[%s] %s" % (tag, "通过" if not rep.failed else "%d 项未通过" % len(rep.failed)))
+        for x in rep.failed:
+            print("     FAIL  %s  -> %s" % (x["msg"], x["detail"]))
+        bad += 1 if rep.failed else 0
+    if bad:
+        print("")
+        print("有包未通过自检，不要上传。")
+        return 1
     return 0
 
 

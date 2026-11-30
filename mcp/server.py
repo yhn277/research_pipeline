@@ -21,7 +21,7 @@ import lint as lint_mod  # noqa: E402
 
 PROTOCOL_VERSION = "2024-11-05"
 SERVER_NAME = "research-pipeline"
-SERVER_VERSION = "0.1.0"
+SERVER_VERSION = "1.0.0"
 
 TOOLS = [
     {

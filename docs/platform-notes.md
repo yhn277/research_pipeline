@@ -8,10 +8,29 @@
 
 ## WorkBuddy
 
-- **形态**：Agent Skill。目录 + `SKILL.md`（YAML frontmatter 含 `name` / `description`）+ 资源文件，打包成 zip 上传。
-- **审核关注**：description 能否触发、包内有无危险动作（删文件、外发请求、执行命令）、内容合规。
-- **我们的对应**：`dist/research-pipeline-v1.zip`（skill + 8 个 py 工具）、`dist/research-pipeline-v2.zip`（再加 MCP 服务层）。
-- **注意**：frontmatter 的 `name` 与目录名保持一致；description 别写"最强""万能"这类词。
+**形态**：Agent Skill，zip 上传。
+
+**入口**：开放平台 → 发布管理 → 技能 → + 创建。也可从客户端「专家·技能·连接器 → 技能 → 技能市场 → 添加技能 → 创建技能」进入，走对话式生成或直接传 zip。
+
+**硬性格式要求**（本地预检已覆盖，见 `scripts/validate_package.py`）
+
+1. `SKILL.md` 的 frontmatter 八个字段必填：
+   `name`、`display_name`、`display_name_en`、`description`、`description_zh`、`description_en`、`version`、`author`
+2. `version` 必须三段式（如 `1.0.0`），更新必须递增
+3. YAML 里冒号后必须空一格，尽量不用引号
+4. **zip 第一层直接是 `SKILL.md`**，不要多套一层目录——这条最容易踩
+5. 目录约定：参考文件放 `references/`，工具放 `scripts/`，模板放 `templates/`
+6. 包内清掉 API Key、密码、Cookie、客户资料、本机绝对路径
+7. 有 `examples_zh` / `examples_en` 时会展示在详情页「试试这样用」
+
+**审核**：安全扫描 + AI 审核 + 人工抽检。官方口径 7 个工作日，实测差异大，有次日通过的。
+**审核期间不要反复改文件重传**，容易打断流程。
+
+**计费**：第一个资产必须按免费发布，过审后才放开付费。计费模式一旦通过即锁死，免费不能转付费。
+
+**分类**：只影响曝光，不影响审核，别在下拉框里纠结。
+
+**我们的对应**：`dist/research-pipeline-v1.zip`、`dist/research-pipeline-v2.zip`，两个都已过本地自检。
 
 ## 豆包
 
@@ -34,10 +53,10 @@
 
 一套内核，三套壳：
 
-| 平台 | 壳 | 工作量 |
+| 平台 | 壳 | 状态 |
 |---|---|---|
-| WorkBuddy | zip + SKILL.md | 已完成 |
-| 豆包 | Bot 指令稿 / MCP 接入参数 | 半天 |
-| 书生端砚 | 应用说明 + 示例 + 工具清单 | 半天，取决于是否要 schema |
+| WorkBuddy | zip + SKILL.md（八字段 + 扁平结构） | 包已就绪，待上传 |
+| 豆包 | Bot 指令稿 / MCP 接入参数 | 未开始，约半天 |
+| 书生端砚 | 应用说明 + 示例 + 工具清单 | 未开始，取决于是否要 schema |
 
 风险最高的是端砚——形态最不明确。建议 WorkBuddy 通过后，先投端砚确认口径，再动豆包。

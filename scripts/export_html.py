@@ -105,7 +105,7 @@ def build_html(topic, level="standard", venue="未指定", weeks=None, start=Non
         a("<tr><td>%d</td><td>%s</td><td>%s</td></tr>" % (i, e(name), e(sig)))
     a("</table>")
 
-    a('<div class="foot">research-pipeline v0.1.0 · 门禁未通过不得推进下一阶段</div>')
+    a('<div class="foot">research-pipeline v1.0.0 · 门禁未通过不得推进下一阶段</div>')
     a("</div></body></html>")
     return "\n".join(out)
 
